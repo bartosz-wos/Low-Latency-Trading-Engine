@@ -33,6 +33,10 @@ Performance was tested on a single core using more than 9.4 million Binance orde
 - **Total time for 9.4 million orders:** `586 ms`
 
 ## Build and Run
+*Note: First you have to run live_data_sniper.py and write the data to binance_top5_data.csv. If you have your own L1...L5 data in form of
+`timestamp L1_bid_price, L1_bid_vol, ..., L5_bid_price, L5_bid_vol, L1_ask_price, L1_ask_vol, ..., L5_ask_price, L5_ask_vol`*
+
+*then save the data in the /ml directory*
 
 Run the main execution engine:
 ```bash
