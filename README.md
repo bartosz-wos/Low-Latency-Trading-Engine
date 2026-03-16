@@ -8,7 +8,7 @@ It has a strict focus on memory layout and zero allocation.
 - **Execution Engine in C++:** does order matching, book updates and execution
 - **Trading Strategies in Python:** runs a simple trained xgboost model and processes data
 
-The code uses a SPSC queue and shared memory for efficient communcation between C++ and Python programs
+The code uses a SPSC queue and shared memory for efficient communcation between C++ and Python programs.
 
 ## Optimizations
 
@@ -17,19 +17,31 @@ The code uses a SPSC queue and shared memory for efficient communcation between 
 - **Prefetching in add order:** `__builtin_prefetch` is used to pull cache lines, so it reduces RAM latency
 - **Optimization with __builtin_expect**
 - **Hardware TSC for measuring time:** __rdtsc() bypasses OS overhead
+- **Profiling and Benchmarking:** performance validated using Google Benchmark and Linux `perf`
 
 ## Benchmark
 
-Performance was tested on a single core using more than 9 million Binance order snapshots of L1...L5.
+Performance was tested on a single core using more than 9.4 million Binance order snapshots of L1...L5.
 
-- **Median latency:** `10 ns`
-- **Mean latency:** `33 ns`
-- **99.99th percentile latency:** `8 us`
-- **Total time for about 9.4 million orders:** `573 ms`
+- **Median latency:** `10 ns` (production) / `30 ns` (strict barrier)
+- **Mean latency:** `~34 ns`
+- **99th percentile latency:** `250 ns`
+- **99.9th percentile latency:** `1.97 us`
+- **99.99th percentile latency:** `8.22 us`
+- **Instructions Per Cycle (IPC):** - `~2.4 IPC` (overlapping operations).
+  - `~2.1 IPC` (strict barrier).
+- **Total time for 9.4 million orders:** `586 ms`
 
 ## Build and Run
 
+Run the main execution engine:
 ```bash
-g++ -O3 -march=native src/main.cpp -o matching_engine
+g++ -O3 -std=c++20 -march=native src/main.cpp -o matching_engine
 taskset -c 2 ./matching_engine
+```
+
+Run the Google benchmark test with:
+```bash
+g++ -O3 -std=c++20 -march=native -I./include src/lob_bench.cpp -o lob_bench -lbenchmark -lpthread
+perf stat setarch $(uname -m) -R ./lob_bench
 ```
